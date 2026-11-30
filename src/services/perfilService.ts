@@ -194,3 +194,19 @@ export const textoAntiguedad = (iso: string) => {
   if (meses < 12) return `${meses} m`;
   return `${Math.floor(meses / 12)} a`;
 };
+
+/** Guarda nombre y teléfono del perfil propio (RF-003). */
+export const actualizarMiPerfil = async (datos: {
+  nombre: string;
+  telefono: string;
+}) => {
+  const uid = await asegurarSesion();
+  const { data, error } = await supabase
+    .from("perfiles")
+    .update({ nombre: datos.nombre.trim(), telefono: datos.telefono.trim() })
+    .eq("id", uid)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("No se encontró el perfil.");
+};

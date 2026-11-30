@@ -218,6 +218,6 @@ grant execute on function public.mi_saldo_transportista() to authenticated;
 -- OPCIONAL: acreditar los servicios que ya estaban finalizados antes de
 -- esta migración. Descomenta y ejecuta solo si quieres que cuenten.
 -- ---------------------------------------------------------------------
--- select public.registrar_ingreso_transportista(id)
---   from public.servicios
---  where estado = 'completada' and transportista_id is not null;
+select public.registrar_ingreso_transportista(id)
+   from public.servicios
+  where estado = 'completada' and transportista_id is not null;
