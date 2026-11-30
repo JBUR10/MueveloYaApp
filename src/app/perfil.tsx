@@ -79,6 +79,11 @@ import {
   type ResumenSaldo,
 } from "../services/saldoService";
 import * as ImagePicker from "expo-image-picker";
+import RetiroSaldo from "../components/transportista/RetiroSaldo";
+import {
+  generarCodigoRetiro,
+  type PuntoRetiro,
+} from "../services/puntosRetiroService";
 
 const AZUL = "#2969e9";
 
@@ -171,6 +176,14 @@ export default function PerfilScreen() {
         setErrorSaldo(error?.message || "No se pudo cargar tu saldo.");
       });
   }, []);
+
+  // Retiro del saldo en un punto físico (el mapa vive en RetiroSaldo).
+  const [retiroAbierto, setRetiroAbierto] = useState(false);
+  const confirmarRetiro = async (_punto: PuntoRetiro, _monto: number) => {
+    // DEMO: el código se genera aquí y el saldo no se descuenta todavía.
+    // Con backend: crear la solicitud en Supabase y devolver su código.
+    return generarCodigoRetiro();
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -675,6 +688,23 @@ export default function PerfilScreen() {
                         comisión.
                       </Text>
 
+                      <Pressable
+                        onPress={() => setRetiroAbierto(true)}
+                        disabled={saldo.saldo <= 0}
+                        accessibilityRole="button"
+                        accessibilityLabel="Retirar mi saldo"
+                        accessibilityHint="Abre un mapa con los puntos donde puedes retirar."
+                        accessibilityState={{ disabled: saldo.saldo <= 0 }}
+                        style={({ pressed }) => [
+                          styles.botonRetirar,
+                          saldo.saldo <= 0 && styles.botonGuardarInactivo,
+                          pressed && styles.presionado,
+                        ]}
+                      >
+                        <Icono nombre="cash-outline" tamano={18} color="#FFFFFF" />
+                        <Text style={styles.textoGuardar}>Retirar</Text>
+                      </Pressable>
+
                       <View style={styles.divisorSaldo} />
 
                       <View style={styles.filaSaldo}>
@@ -757,6 +787,12 @@ export default function PerfilScreen() {
                     </>
                   )}
                 </View>
+                <RetiroSaldo
+                  visible={retiroAbierto}
+                  saldo={saldo?.saldo ?? 0}
+                  onCerrar={() => setRetiroAbierto(false)}
+                  onConfirmar={confirmarRetiro}
+                />
               </>
             )}
 
@@ -1403,6 +1439,17 @@ const crearEstilos = (p: Paleta) => StyleSheet.create({
     borderWidth: 1,
     borderColor: p.linea(0.13),
     backgroundColor: p.velo(0.045),
+  },
+
+  botonRetirar: {
+    minHeight: 46,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 4,
+    borderRadius: 14,
+    backgroundColor: AZUL,
   },
 
   etiquetaSaldo: {

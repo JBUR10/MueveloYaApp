@@ -1,10 +1,3 @@
-// src/services/puntosRetiroService.ts
-//
-// Puntos donde el transportista puede retirar su saldo.
-// DATOS INVENTADOS (demostración): los nombres, direcciones y horarios no
-// son reales. Cuando haya puntos de verdad, cambia esta lista por una
-// consulta a Supabase y deja el mismo tipo `PuntoRetiro`.
-
 export interface PuntoRetiro {
   id: string;
   nombre: string;
@@ -73,11 +66,5 @@ export const PUNTOS_RETIRO: PuntoRetiro[] = [
   },
 ];
 
-/**
- * Código que el transportista entrega en el punto para recibir su dinero.
- * DEMO: se genera en el celular. Cuando exista el backend de retiros, el
- * código debe crearlo el servidor (único, con vencimiento) y guardarse
- * junto a la solicitud.
- */
 export const generarCodigoRetiro = () =>
   `MY-${Math.floor(100000 + Math.random() * 900000)}`;
