@@ -36,6 +36,7 @@ import {
   usePush,
 } from "../services/notificacionesPush";
 import {
+  actualizarMiPerfil,
   obtenerMiPerfil,
   Perfil,
   subirFotoPerfil,
@@ -304,9 +305,10 @@ export default function PerfilScreen() {
     if (!hayCambios || guardando) return;
     setGuardando(true);
     try {
-      // TODO: conectar con tu servicio, por ejemplo:
-      // await actualizarMiPerfil({ nombre: nombreForm, apellido: apellidoForm,
-      //   ciudad: ciudadForm, telefono: telefonoForm });
+      await actualizarMiPerfil({
+        nombre: nombreForm,
+        telefono: telefonoForm,
+      });
       setPerfil((p) =>
         p
           ? {

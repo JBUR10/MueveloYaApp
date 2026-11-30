@@ -1,56 +1,67 @@
-# Welcome to your Expo app 👋
+# Muévelo Ya
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil para solicitar y gestionar servicios de envío, acarreo, trasteo y mudanza, conectando clientes con conductores. Proyecto del programa Tecnología en Análisis y Desarrollo de Software (SENA, ficha 3169892).
 
-## Get started
+## Tecnologías
 
-1. Install dependencies
+Expo SDK ~57, React Native 0.86, React 19, Expo Router, TypeScript (modo estricto), Supabase (PostgreSQL, Auth, Realtime, Storage y funciones Edge) y Stripe para pagos con tarjeta.
 
-   ```bash
-   npm install
-   ```
+## Requisitos
 
-2. Start the app
+- Node.js 22
+- Un proyecto de Supabase con las migraciones aplicadas
+- Dispositivo Android (o Expo Go; las notificaciones push solo funcionan en el APK)
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Instalación
 
 ```bash
-npm run reset-project
+npm ci
+cp .env.example .env     # en Windows: copy .env.example .env
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Completa `.env` con las claves públicas:
 
-### Other setup steps
+```
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Nunca subas `.env` al repositorio. La clave secreta de Stripe y el secreto del webhook se guardan como secretos de Supabase, no en la aplicación.
 
-## Learn more
+## Base de datos
 
-To learn more about developing your project with Expo, look at the following resources:
+1. En el editor SQL de Supabase, ejecuta en orden las migraciones de `supabase/migraciones` (001 a la última). Están escritas para poder repetirse sin duplicar datos.
+2. Ojo: la migración 020 elimina registros de pago sin PaymentIntent de Stripe; pruébala primero en una copia.
+3. Despliega las funciones Edge: `npx supabase functions deploy crear-pago reembolsar-servicio stripe-webhook`
+4. Detalle de cada migración en `supabase/LEEME.md`.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Ejecución
 
-## Join the community
+```bash
+npm start          # Expo en el puerto 8000
+npm run android
+npm run web
+```
 
-Join our community of developers creating universal apps.
+## Calidad
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm run lint
+npx tsc --noEmit
+npm test           # pruebas unitarias (Jest)
+```
+
+## Compilar el APK
+
+El flujo `.github/workflows/android-apk.yml` genera el APK con el perfil `preview` de EAS. Se activa de forma manual o al subir una etiqueta `apk-*` (por ejemplo `git tag apk-0.8.1 && git push --tags`). Requiere el secreto `EXPO_TOKEN` y las variables `EXPO_PUBLIC_*` como secretos del repositorio.
+
+## Antes de publicar
+
+- Eliminar la cuenta de administrador temporal creada por la migración 006 y el archivo `supabase/cuentas_de_prueba.md`.
+- Cambiar las claves de prueba de Stripe (`sk_test_...`) por las reales, si el Product Owner lo aprueba.
+
+## Documentación
+
+- `supabase/LEEME.md`: migraciones, autenticación, notificaciones push y pagos.
+- Plan de calidad, pruebas y aceptación (documento del equipo).
