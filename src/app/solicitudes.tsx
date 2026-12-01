@@ -44,6 +44,7 @@ import {
 import Icono, { type NombreIcono } from "../components/ui/Icono";
 import TextoIcono from "../components/ui/TextoIcono";
 import TextoCalificacion from "../components/ui/TextoCalificacion";
+import RastreoPedido from "../components/ui/RastreoPedido";
 import { usePaleta, useEstilos, type Paleta } from "../services/temaStore";
 
 const AZUL = "#2969e9";
@@ -699,6 +700,11 @@ export default function SolicitudesScreen() {
                       )}
                     </View>
                   )}
+
+                  {/* Rastreo en vivo: desde que el transportista acepta hasta que finaliza */}
+                  {(estadoItem === "aceptada" || estadoItem === "en_curso") &&
+                    !!item.id &&
+                    !!item.transportistaId && <RastreoPedido servicio={item} />}
 
                   {/* Ruta tipo línea de tiempo */}
                   <View style={styles.routeContainer}>

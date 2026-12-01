@@ -92,6 +92,7 @@ import Icono, { type NombreIcono } from "../ui/Icono";
 import TextoIcono from "../ui/TextoIcono";
 import TextoCalificacion from "../ui/TextoCalificacion";
 import { usePaleta, useEstilos, type Paleta } from "../../services/temaStore";
+import { useCompartirUbicacion } from "../../services/rastreoService";
 
 const AZUL = "#2969e9";
 
@@ -438,6 +439,18 @@ export default function PanelTransportista({ vista }: { vista: VistaPanel }) {
   const servicioRuta =
     datos.asignadas.find((s) => s.id === rutaId && estaIniciado(s)) ?? null;
   const enCurso = servicioRuta?.estado === "en_curso";
+
+  // Rastreo: comparte el GPS con el cliente mientras el servicio está
+  // aceptado/en curso (y ya iniciado). Se detiene al finalizar o cancelar.
+  const idsRastreo = datos.asignadas
+    .filter(
+      (s) =>
+        !!s.id &&
+        (s.estado === "aceptada" || s.estado === "en_curso") &&
+        (estaIniciado(s) || esInmediato(s)),
+    )
+    .map((s) => s.id as string);
+  useCompartirUbicacion(idsRastreo, uid);
 
   // Si la solicitud seleccionada desaparece (la tomó otro), la tarjeta se cierra sola.
   const seleccionado =
