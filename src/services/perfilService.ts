@@ -1,6 +1,6 @@
 // src/services/perfilService.ts
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { asegurarSesion, supabase } from "../lib/supabase";
+import { comprimirImagen } from "./comprimirImagen";
 
 const BUCKET_FOTOS_PERFIL = "perfil";
 const CARPETA_FOTOS_PERFIL = "foto_perfil";
@@ -69,25 +69,8 @@ export const subirFotoPerfil = async (uri: string): Promise<string> => {
 
   let rutaNueva: string | null = null;
   try {
-    const ctx = ImageManipulator.manipulate(uri);
-    const imagenOriginal = await ctx.renderAsync();
-    const horizontal = imagenOriginal.width >= imagenOriginal.height;
-    const lado = Math.max(imagenOriginal.width, imagenOriginal.height);
-    if (lado > LADO_MAXIMO_FOTO) {
-      ctx.resize(
-        horizontal
-          ? { width: LADO_MAXIMO_FOTO, height: null }
-          : { width: null, height: LADO_MAXIMO_FOTO },
-      );
-    }
-    const imagen = lado > LADO_MAXIMO_FOTO
-      ? await ctx.renderAsync()
-      : imagenOriginal;
-    const comprimida = await imagen.saveAsync({
-      compress: 0.75,
-      format: SaveFormat.JPEG,
-    });
-    const bytes = await (await fetch(comprimida.uri)).arrayBuffer();
+    const comprimida = await comprimirImagen(uri, LADO_MAXIMO_FOTO, 0.75);
+    const bytes = await (await fetch(comprimida)).arrayBuffer();
 
     rutaNueva = `${CARPETA_FOTOS_PERFIL}/${uid}/${Date.now()}-${Math.random()
       .toString(36)

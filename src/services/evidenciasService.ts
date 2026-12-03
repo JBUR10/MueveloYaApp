@@ -2,11 +2,11 @@
 // Fotos de evidencia: el cliente las adjunta a una queja y el transportista
 // las toma al recoger los artículos. Se comprimen antes de subirlas al bucket
 // privado "evidencias" de Supabase Storage (migración 019).
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { Platform } from "react-native";
 
 import { asegurarSesion, supabase } from "../lib/supabase";
+import { comprimirImagen } from "./comprimirImagen";
 
 const BUCKET = "evidencias";
 /** Lado más largo de la foto ya comprimida (px). */
@@ -42,18 +42,7 @@ export const elegirDeGaleria = async (limite: number): Promise<string[]> => {
 };
 
 /** Reduce la foto (máx. 1280 px) y la guarda como JPEG comprimido. */
-const comprimir = async (uri: string) => {
-  const ctx = ImageManipulator.manipulate(uri);
-  const original = await ctx.renderAsync();
-  const horizontal = original.width >= original.height;
-  const lado = Math.max(original.width, original.height);
-  if (lado > LADO_MAXIMO) {
-    ctx.resize(horizontal ? { width: LADO_MAXIMO, height: null } : { width: null, height: LADO_MAXIMO });
-  }
-  const imagen = lado > LADO_MAXIMO ? await ctx.renderAsync() : original;
-  const res = await imagen.saveAsync({ compress: 0.6, format: SaveFormat.JPEG });
-  return res.uri;
-};
+const comprimir = (uri: string) => comprimirImagen(uri, LADO_MAXIMO, 0.6);
 
 const nombreAleatorio = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
