@@ -10,6 +10,7 @@ import { Text } from "./Texto";
 import TextoIcono from "./TextoIcono";
 import { useUbicacionConductor } from "../../services/rastreoService";
 import type { SolicitudServicioDTO } from "../../services/servicioService";
+import { esInmediato, estaIniciado } from "../../services/transportistaService";
 import { usePaleta } from "../../services/temaStore";
 
 const HTML = `<!DOCTYPE html><html><head><meta charset="UTF-8"/>
@@ -58,7 +59,12 @@ export default function RastreoPedido({ servicio }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [listo, setListo] = useState(false);
   const [ahora, setAhora] = useState(Date.now());
-  const ubicacion = useUbicacionConductor(servicio.id ?? "", abierto);
+  const { ubicacion, error } = useUbicacionConductor(
+    servicio.id ?? "",
+    abierto,
+  );
+  // Los programados solo comparten ubicación cuando el conductor los inicia.
+  const esperaInicio = !esInmediato(servicio) && !estaIniciado(servicio);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const webRef = useRef<WebView>(null);
 
@@ -75,6 +81,12 @@ export default function RastreoPedido({ servicio }: Props) {
 
   useEffect(() => {
     if (!abierto) setListo(false);
+  }, [abierto]);
+
+  // Momento en que se abrió el mapa, para avisar si la ubicación tarda.
+  const [abiertoDesde, setAbiertoDesde] = useState(0);
+  useEffect(() => {
+    setAbiertoDesde(abierto ? Date.now() : 0);
   }, [abierto]);
 
   useEffect(() => {
@@ -136,9 +148,15 @@ export default function RastreoPedido({ servicio }: Props) {
             )}
           </View>
           <Text style={[estilos.estado, { color: p.texto }]}>
-            {ubicacion
-              ? `Ubicación del transportista · ${haceCuanto(ubicacion.actualizadaEl, ahora)}`
-              : "Esperando la ubicación del transportista…"}
+            {error
+              ? "No se pudo consultar la ubicación del transportista. Inténtalo de nuevo en un momento."
+              : ubicacion
+                ? `Ubicación del transportista · ${haceCuanto(ubicacion.actualizadaEl, ahora)}`
+                : esperaInicio
+                  ? "El transportista compartirá su ubicación cuando inicie el servicio."
+                  : ahora - abiertoDesde > 45_000
+                    ? "Aún no llega la ubicación. El transportista debe tener la app abierta y el GPS activo."
+                    : "Esperando la ubicación del transportista…"}
           </Text>
         </View>
       )}

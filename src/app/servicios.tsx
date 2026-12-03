@@ -427,6 +427,35 @@ export default function ServiciosScreen() {
     }
   };
 
+  // Una reserva solo puede ser para un momento futuro. Se combinan el día
+  // elegido y la hora elegida (cada picker guarda además datos del otro,
+  // como la hora actual o el día de hoy, que aquí se ignoran).
+  const fechaHoraElegida = () => {
+    const d = new Date(fechaSeleccionada);
+    d.setHours(
+      horaSeleccionada.getHours(),
+      horaSeleccionada.getMinutes(),
+      0,
+      0,
+    );
+    return d;
+  };
+  const reservaEnElPasado = () =>
+    tipoProgramacion === "programado" &&
+    fechaEstablecida &&
+    horaEstablecida &&
+    fechaHoraElegida().getTime() <= Date.now();
+  const MENSAJE_RESERVA_PASADA =
+    "La fecha y hora elegidas ya pasaron. Elige una hora posterior a la actual (o usa «Inmediato» si lo necesitas ahora).";
+  // Hoy a las 00:00: el calendario no deja elegir días anteriores.
+  const inicioDeHoy = () => {
+    const h = new Date();
+    h.setHours(0, 0, 0, 0);
+    return h;
+  };
+  const textoDeHoy = () =>
+    `${inicioDeHoy().getFullYear()}-${String(inicioDeHoy().getMonth() + 1).padStart(2, "0")}-${String(inicioDeHoy().getDate()).padStart(2, "0")}`;
+
   // Llena los campos de recogida o entrega con un punto del mapa.
   const aplicarPunto = useCallback((rol: Rol, punto: PuntoMapa) => {
     const { direccion, barrio } = separarDireccion(punto.nombre);
@@ -618,6 +647,10 @@ export default function ServiciosScreen() {
       );
       return;
     }
+    if (paso === 3 && reservaEnElPasado()) {
+      mostrarAlertaPantalla("Atención", MENSAJE_RESERVA_PASADA, "advertencia");
+      return;
+    }
     setPaso(paso + 1);
   };
 
@@ -636,6 +669,13 @@ export default function ServiciosScreen() {
     let pagoReservado: string | null = null;
 
     try {
+      // Mientras se llenaba el formulario la hora elegida pudo quedar atrás.
+      if (reservaEnElPasado()) {
+        setPaso(3);
+        mostrarAlertaPantalla("Atención", MENSAJE_RESERVA_PASADA, "advertencia");
+        return;
+      }
+
       // Sin distancia no hay precio: se vuelve a intentar antes de enviar.
       if (distanciaKm == null && !(await asegurarRuta())) return;
 
@@ -1019,6 +1059,7 @@ export default function ServiciosScreen() {
                       type="date"
                       aria-label="Fecha del servicio"
                       aria-required="true"
+                      min={textoDeHoy()}
                       onChange={(e) => {
                         if (e.target.value) {
                           const [yyyy, mm, dd] = e.target.value.split("-");
@@ -1126,13 +1167,23 @@ export default function ServiciosScreen() {
                     </TouchableOpacity>
                   )}
 
+                  {reservaEnElPasado() && (
+                    <Text
+                      role="alert"
+                      accessibilityLiveRegion="polite"
+                      style={{ color: p.textoError, fontSize: 12 }}
+                    >
+                      {MENSAJE_RESERVA_PASADA}
+                    </Text>
+                  )}
+
                   {/* Modales DateTimePicker para Android e iOS */}
                   {showDatePicker && Platform.OS !== "web" && (
                     <DateTimePicker
                       value={fechaSeleccionada}
                       mode="date"
                       display="default"
-                      minimumDate={new Date()}
+                      minimumDate={inicioDeHoy()}
                       onChange={onChangeFecha}
                     />
                   )}
