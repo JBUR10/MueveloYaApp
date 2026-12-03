@@ -10,6 +10,7 @@ import { ProveedorEscalaFuente } from '../components/ui/Texto';
 import { cambiarModo, obtenerModo } from '../services/modoStore';
 import { navegarConProteccionTamanoFuente } from '../services/proteccionTamanoFuente';
 import { escucharToquesNotificacion } from '../services/notificacionesPush';
+import { useSincronizarViewport } from '../hooks/use-sincronizar-viewport';
 import { useSesion } from '../services/sesionStore';
 import {
   obtenerEstadoTamanoFuente,
@@ -40,6 +41,8 @@ function AbrirDesdeNotificacion() {
 }
 
 export default function RootLayout() {
+  // Web (Safari): vuelve a leer el tamaño de la ventana al terminar de cargar.
+  useSincronizarViewport();
   const p = usePaleta();
   const { cargado: temaCargado } = useEstadoTema();
   const { sesion, cargado, recuperandoClave } = useSesion();
